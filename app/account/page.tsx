@@ -1074,7 +1074,18 @@ function CancelTab({ companyName, company }: { companyName: string; company: Com
         throw new Error(j.error || DELETE_FAILED)
       }
       await supabase.auth.signOut()
-      router.push('/')
+      // *** A FULL PAGE LOAD, NOT `router.push('/')` — 1 December 2026, the homepage version
+      // switch (`docs/PUBLIC-PAGES-PLAN.md` step 36). *** When `HOMEPAGE_VERSION=v2`, `/` is a
+      // `beforeFiles` rewrite onto the static `public/home-v2/index.html`. The App Router's
+      // client-side navigation asks `/` for an RSC payload and a static HTML file is not one, so
+      // the push did NOTHING: measured on a production build, the DELETE returned 200 and then no
+      // request was made at all, the address stayed `/account?tab=cancel`, and nothing was logged.
+      // A person who had just destroyed their company was left looking at its name, signed out,
+      // with no way forward — §5.1's "never silent". Measured on the same tree with the variable
+      // unset, the push worked (`GET /?_rsc=…` → 200), which is why this is the rewrite's doing and
+      // not decision 206's bare-path defect, though they look identical from the outside.
+      // `assign` leaves the client router out of it, so this line is correct under both settings.
+      window.location.assign('/')
     } catch (err) {
       setError(err instanceof Error ? err.message : DELETE_FAILED)
       setBusy(false)

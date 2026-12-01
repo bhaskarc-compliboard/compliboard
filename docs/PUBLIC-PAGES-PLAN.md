@@ -1,6 +1,6 @@
 # Public pages — the plan
 
-**Version:** 13 · **Updated:** 2 November 2026 — all eight boards and all eight panels built; the words check done; the four content pages as stubs and **the swap done, so the new page is `app/page.tsx`**; Part C deferred behind the app work; closed out at step 35; **pushed 2 Nov, `88394af`, live at compliboard.vercel.app** (step 35b). **Written:** 29 October 2026, in the public-pages chat.
+**Version:** 14 · **Updated:** 1 December 2026 — **step 36 and decision 14: the homepage is now a version switch.** `public/home-v2/` plus `HOMEPAGE_VERSION=v2` serves the owner's standalone static page at `/`; unset, `app/page.tsx` serves it exactly as before. Not set on Vercel yet, so the live site is unchanged. · 2 November 2026 — all eight boards and all eight panels built; the words check done; the four content pages as stubs and **the swap done, so the new page is `app/page.tsx`**; Part C deferred behind the app work; closed out at step 35; **pushed 2 Nov, `88394af`, live at compliboard.vercel.app** (step 35b). **Written:** 29 October 2026, in the public-pages chat.
 **Supersedes:** nothing. The homepage at `app/page.tsx` is replaced whole; nothing from it is kept.
 **For:** the owner, this chat, and Claude Code. One step at a time. A step is crossed off here, with its date, before the next one starts.
 **Shape:** boards first (the chat draws, the owner approves), then code (Claude Code builds one board per instruction, in the same order), then the four content pages as stubs, the swap, and the domain. The content pages get their words after the remaining app work (§6, Part C).
@@ -38,6 +38,7 @@ The four other pages — privacy, terms, security, FAQ — are content pages in 
 | 10 | **Every panel shows the ask box.** The left side is the moment (the headline) and the move (the product's own box with the sentence the person typed); the right side is the answer. Documents shows the drop as well as the box. The same back-and-forth conversation is shown in every section, because the owner is adding the shared chat to Audits and Documents, which were built before it existed. | 30 Oct |
 | 11 | **Built beside the old homepage, swapped at the end.** The new page grows at `/preview-home` (unlinked, `noindex`), whole from its first panel and pushable to production as it grows, so it can be looked at clean on a phone. The old `app/page.tsx` keeps serving `/` until step 25 swaps them in one commit and deletes the old files. | 30 Oct |
 | 12 | **The hero is light, not a dark room.** White fading to the app's green wash, four green waves rising at the bottom right from the palest wash to the app's #2F7D52, words in ink with the headline's last words in green (from the owner's Framer hero). The closing panel matches it. Behind each panel's card, one or two of the same waves in the two palest greens only; the strong green is kept for the hero and the close. The dark green room and the inverse wordmark are dropped. | 30 Oct |
+| 14 | **The homepage is a VERSION SWITCH, and v2 ships with two sentences that are not true yet.** The owner's standalone static page (`public/home-v2/`) becomes the homepage behind `HOMEPAGE_VERSION=v2`; `app/page.tsx` and `components/home/` stay exactly as they are and come back by unsetting the variable. **He decided on 1 December 2026 to ship the copy as it is**, knowing it says "connect a SharePoint folder" (no SharePoint code exists) and "All of this, in under 15 minutes" (never measured), and that Privacy, Terms, Security and FAQ are still one-line stubs. The reason is that the page is otherwise ready and the alternative is holding it behind work that has no date. Those fixes are listed in `docs/HOMEPAGE-V2-REVIEW.md` and worked one at a time. **This is the one place §2 rule 1 ("true on the day of release") has been knowingly set aside, and it is recorded rather than quietly allowed.** Reversal: unset the variable and redeploy — two minutes, no code change. | 1 Dec |
 | 13 | **No email address anywhere on the public pages.** The owner has run public mailboxes before — "thousands of fake emails" — so nothing on the site is a `mailto:` or a printed address. `hello@compliboard.com` does not exist and comes off the footer. A `/contact` page carries a short form with a bot check instead, and it delivers to an address that is never published. The legal entity named on those pages is **CompliBoard LLC**. | 31 Oct |
 
 ## 4. The panels, in order
@@ -126,6 +127,52 @@ Cross a step off with its date when it is done. A step is done when the owner ha
 - [ ] **34. Release**, per `docs/RELEASE.md`, with the production-build walk.
 - [ ] **35. Close-out.** `docs/HANDOFF-FROM-PUBLIC-PAGES.md`, the `STATUS.md` row, `docs/PENDING.md` updated, the boards file in `docs/`.
 
+### Part E — the version switch (added 1 December 2026, decision 14)
+
+- [x] **36. The homepage version switch** — done 1 Dec 2026. The owner's standalone static page is copied
+  into `public/home-v2/` (eight files: `index.html`, `styles.css`, `app.js`, `favicon.svg` and four in
+  `assets/` — the two Latin woff2 files, byte-identical to `app/fonts/`'s, and their two OFL licences) and
+  `/` is rewritten onto it **only when `HOMEPAGE_VERSION=v2`**. Nothing was deleted: `app/page.tsx` and the
+  sixteen files in `components/home/` are untouched and answer `/` again the moment the variable is unset.
+
+  **HOW TO SWITCH, AND THE ONE THING THAT CATCHES PEOPLE OUT:**
+
+  1. Set `HOMEPAGE_VERSION` to exactly `v2` in **Vercel → Project → Settings → Environment Variables →
+     Production**, saved **visible** rather than as a secret so it can be read back.
+  2. **Redeploy.** `next.config.ts` is evaluated by `next build` and the rewrite is baked into the routing
+     manifest, so there is no code left at request time to read the variable. **A dashboard edit on its own
+     changes nothing on the live site**, which looks exactly like the switch being broken. A plain redeploy
+     of the same commit is enough — nothing in the repository has to change.
+
+  To go back: delete the variable (or set it to anything else — the test is `=== 'v2'`, exact and
+  case-sensitive) and redeploy. `docs/RELEASE.md`'s variable list carries the row and is the authoritative
+  record of what Vercel holds.
+
+  **What the copy changed, and nothing else** (22 edits in `public/home-v2/index.html`; the source folder
+  `~/CompliBoard/homepage-v2` was not touched): the five relative asset references became absolute
+  `/home-v2/…`, because a rewrite masks the address and the browser would otherwise ask `/` for
+  `styles.css` and get a 404 — an unstyled page with no JavaScript; the two wordmark links `index.html`
+  became `/`; the thirteen `https://compliboard.vercel.app/…` links became relative, so they work on
+  whatever host serves them; the footer's "Local homepage preview" came off; and
+  `<meta name="robots" content="noindex,nofollow">` was **removed**, because through a rewrite it would
+  have made the real homepage unindexable — the exact failure step 25 records. `styles.css` needed no edit:
+  its own `url('assets/…woff2')` resolves against the stylesheet's location, which is already `/home-v2/`.
+
+  **The copy at its own address is kept out of the index by a HEADER instead** — `headers()` puts
+  `X-Robots-Tag: noindex` on `/home-v2/:path*`. Headers match the incoming path before `beforeFiles`
+  rewrites, so `/` does not get it and `/home-v2/index.html` does; read back from the built manifest
+  (`^/home-v2(?:/(…))?(?:/)?$` cannot match `/`) and confirmed with `curl -sI`.
+
+  **One app-code line had to change, and it was a real defect this switch would have shipped.**
+  `app/account/page.tsx` ended the company-delete path with `router.push('/')`. Measured on a production
+  build with the switch ON: the DELETE returned 200, then **no request was made at all**, the address stayed
+  `/account?tab=cancel`, and nothing was logged — a person who had just destroyed their company was left
+  looking at its name, signed out, with no way forward (§5.1, "never silent"). The App Router asks `/` for
+  an RSC payload and a static HTML file is not one. **Measured on the same tree with the variable unset, the
+  push worked** (`GET /?_rsc=…` → 200), so this is the rewrite's doing and not decision 206's bare-path
+  defect, which looks identical from the outside. The line is now `window.location.assign('/')`, a full page
+  load that leaves the client router out of it, and it was re-measured working under **both** settings.
+
 ## 7. Open, waiting on the owner
 
 - ~~The legal entity name and state~~ — confirmed 31 Oct: **CompliBoard LLC, registered in Oregon.** The terms name it and take Oregon for the governing-law line; `docs/LEGAL-REVIEW.md` asks the lawyer to confirm the venue wording and whether the Oregon Consumer Privacy Act reaches a company this size, since the answer changes the privacy page's rights section.
@@ -155,6 +202,21 @@ Cross a step off with its date when it is done. A step is done when the owner ha
 
 ## 8. Change log
 
+- v14, 1 Dec 2026 — **step 36, the homepage version switch, and decision 14.** `public/home-v2/` (eight files,
+  copied from `~/CompliBoard/homepage-v2`, which was not touched), a `beforeFiles` rewrite of `/` in
+  `next.config.ts` gated on `HOMEPAGE_VERSION === 'v2'`, and `X-Robots-Tag: noindex` on `/home-v2/:path*` so the
+  copy at its own address stays out of the index while the homepage does not. 22 edits inside the copied
+  `index.html` and no wording changed. **The variable is read at BUILD time: switching it needs a redeploy**, which
+  is in `.env.example`, in `docs/RELEASE.md`'s variable list and in step 36. **`HOMEPAGE_VERSION` is NOT set on
+  Vercel, so the live site is unchanged** until the owner sets it. Verified against production builds both ways:
+  with the variable, `/` serves the v2 page with no `noindex` and no `X-Robots-Tag` and all seven `/home-v2/`
+  assets 200; without it, `/` is today's panel homepage. Walked in a browser at 1440 and 390 — styled, a report
+  opens, the binder opens all twelve tabs, the `.ics` downloads (3,134 bytes), Start free → `/signup`, Sign in →
+  `/login`, the wordmark → `/`, no console errors, no horizontal scroll. **One defect found and fixed:** the
+  company-delete path's `router.push('/')` did not navigate under the rewrite; it is now
+  `window.location.assign('/')`, tested on staging with throwaway companies under both settings. Decision 14
+  records that v2 ships with two sentences that are not true yet and four stub pages, on the owner's word;
+  `docs/HOMEPAGE-V2-REVIEW.md` is the list.
 - v13, 2 Nov 2026 — **steps 25a, 25 and 26 done** (`bffe191`, `5e12cd4`): the four content pages as `noindex`
   one-line stubs on `components/home/PageShell.tsx`, then the swap — `app/preview-home/page.tsx` moved onto
   `app/page.tsx` with the robots export deleted first, the old marketing page, `components/HomepageSection.tsx` and

@@ -1040,6 +1040,29 @@ is silently ignored.
 > `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`, `CRON_SECRET` (unchanged — the new
 > cron uses the one already there) and `QUALITY_EMAIL`. `NODE_ENV` is the platform's own.
 
+> ### ⚡ `HOMEPAGE_VERSION` — WHICH HOMEPAGE ANSWERS `/`. ADDED TO THE CODE 1 DECEMBER 2026; **NOT SET ON PRODUCTION.**
+>
+> | Variable | Production value | Read by |
+> |---|---|---|
+> | `HOMEPAGE_VERSION` | **not set** as of 1 December 2026, so `/` still serves the panel homepage. Set it to exactly `v2` for the static page in `public/home-v2/`; unset, blank or any other value is the panel homepage | `next.config.ts` `HOMEPAGE_V2`, which decides whether `rewrites()` returns the one `beforeFiles` entry |
+>
+> **CHANGING THIS VARIABLE DOES NOTHING UNTIL THE PROJECT IS REDEPLOYED, AND THAT IS NOT A DEFECT.**
+> `next.config.ts` is evaluated by `next build`, and the rewrite list it returns is baked into the
+> routing manifest; at request time there is no code left to read the variable. So the switch is **two
+> actions, in this order: change `HOMEPAGE_VERSION` in Vercel Production, then redeploy** — a plain
+> redeploy of the same commit is enough, since nothing in the repository changes. A dashboard edit on
+> its own leaves the live site exactly as it was, which looks like the switch not working.
+>
+> It is not a secret. Save it **visible**, so it can be read back — `AI_EFFORT`'s hidden-and-forgotten
+> value is why that matters (above). **The dashboard wins over this file** (§3.4a); this row records
+> what the code expects and the fact that nobody has set it yet.
+>
+> **Setting it wrong is harmless in one direction only.** A typo (`V2`, `v2 `, `2`) means the panel
+> homepage — the comparison is `=== 'v2'`, exact and case-sensitive. There is no value that produces a
+> broken page. What the variable cannot protect against is the two sentences on the v2 page that are
+> not true yet; those are listed in `docs/HOMEPAGE-V2-REVIEW.md` and were shipped on the owner's
+> decision of 1 December 2026 (`docs/PUBLIC-PAGES-PLAN.md` step 36).
+
 ---
 
 ## MY ACCOUNT PART B'S RELEASE ROUTINE — AS IT RAN, 22 October 2026

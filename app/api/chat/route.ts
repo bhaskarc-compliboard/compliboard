@@ -5,6 +5,14 @@
 // gating it — no middleware, no vercel.json, an empty next.config.ts. An anonymous caller got
 // a model call at maxTokens 6000 plus server-side parsing of every accepted file type.
 //
+// *** THAT LIST DESCRIBES SEPTEMBER 2026, AND TWO OF ITS THREE ITEMS HAVE SINCE CHANGED. ***
+// `vercel.json` exists (eight cron entries and two `maxDuration` overrides), and `next.config.ts`
+// is no longer empty: since 1 December 2026 it carries the homepage version switch and one
+// `headers()` rule (`docs/PUBLIC-PAGES-PLAN.md` step 36). NEITHER GATES THIS ROUTE — the rewrite
+// matches `/` only and the header matches `/home-v2/*` only — so the point above stands unchanged.
+// The sentence is kept as the record of what was missing in September, not as a fact about today.
+// There is still no middleware and no `proxy.ts`; this route's own `requireCompany` is the gate.
+//
 // What forced the fix was Stage 1. The determination gate must read `company_switches` to
 // avoid asking for a fact this company has already established, and company_switches is
 // tenant data — so a route that does not know WHICH company is asking cannot avoid re-asking.
